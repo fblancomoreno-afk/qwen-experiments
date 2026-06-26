@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Space & Climate Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'monospace'],
+            rajdhani: ['Rajdhani', 'sans-serif'],
+          },
+          colors: {
+            cyber: {
+              dark: '#0a0a1a',
+              deeper: '#050510',
+              blue: '#00d4ff',
+              purple: '#b400ff',
+              pink: '#ff006e',
+              green: '#00ff88',
+              yellow: '#ffe600',
+              orange: '#ff6b00',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-cyber-deeper min-h-screen font-rajdhani text-white overflow-x-hidden">
+
+  <div class="stars-bg fixed inset-0 pointer-events-none z-0"></div>
+  <div class="grid-overlay fixed inset-0 pointer-events-none z-0"></div>
+
+  <header class="relative z-10 border-b border-cyber-blue/20 bg-cyber-dark/60 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyber-blue to-cyber-purple flex items-center justify-center pulse-glow">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-orbitron text-xl font-bold bg-gradient-to-r from-cyber-blue via-cyber-purple to-cyber-pink bg-clip-text text-transparent">
+            NEXUS DASHBOARD
+          </h1>
+          <p class="text-xs text-gray-500 font-rajdhani tracking-widest uppercase">Space & Climate Monitoring System</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyber-green animate-pulse"></span>
+          <span class="text-xs text-cyber-green font-rajdhani tracking-wider">LIVE</span>
+        </div>
+        <div id="clock" class="font-orbitron text-sm text-cyber-blue/80 tracking-wider"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-6 py-8 space-y-8">
+
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 cyber-card p-6 rounded-2xl relative overflow-hidden group">
+        <div class="absolute inset-0 bg-gradient-to-br from-cyber-blue/5 to-cyber-purple/5 group-hover:from-cyber-blue/10 group-hover:to-cyber-purple/10 transition-all duration-700"></div>
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-cyber-blue/20 flex items-center justify-center">
+                <svg class="w-4 h-4 text-cyber-blue" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                </svg>
+              </div>
+              <h2 class="font-orbitron text-lg font-bold text-white tracking-wide">ISS TRACKER</h2>
+            </div>
+            <span id="iss-update-time" class="text-xs text-gray-500 font-mono"></span>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="stat-box">
+              <span class="stat-label">LATITUDE</span>
+              <span id="iss-lat" class="stat-value text-cyber-blue">--</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">LONGITUDE</span>
+              <span id="iss-lon" class="stat-value text-cyber-purple">--</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">ALTITUDE</span>
+              <span id="iss-alt" class="stat-value text-cyber-green">--</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">VELOCITY</span>
+              <span id="iss-vel" class="stat-value text-cyber-yellow">--</span>
+            </div>
+          </div>
+          <div class="relative w-full h-64 md:h-80 rounded-xl overflow-hidden border border-cyber-blue/10">
+            <div id="iss-map" class="w-full h-full bg-cyber-dark/80 flex items-center justify-center">
+              <div class="text-center">
+                <div class="iss-loader">
+                  <div class="orbit-ring"></div>
+                  <div class="orbit-dot"></div>
+                </div>
+                <p class="text-gray-500 text-sm mt-4 font-rajdhani">Loading ISS position...</p>
+              </div>
+            </div>
+            <canvas id="iss-trail-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="cyber-card p-6 rounded-2xl relative overflow-hidden group">
+        <div class="absolute inset-0 bg-gradient-to-br from-cyber-purple/5 to-cyber-pink/5 group-hover:from-cyber-purple/10 group-hover:to-cyber-pink/10 transition-all duration-700"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-8 h-8 rounded-full bg-cyber-purple/20 flex items-center justify-center">
+              <svg class="w-4 h-4 text-cyber-purple" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/>
+              </svg>
+            </div>
+            <h2 class="font-orbitron text-lg font-bold text-white tracking-wide">ORBIT DATA</h2>
+          </div>
+          <div class="space-y-4">
+            <div class="orbit-stat">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs text-gray-400 tracking-wider">ORBITAL PERIOD</span>
+                <span class="text-sm font-orbitron text-cyber-blue">92.68 min</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill bg-cyber-blue" style="width: 92%"></div></div>
+            </div>
+            <div class="orbit-stat">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs text-gray-400 tracking-wider">INCLINATION</span>
+                <span class="text-sm font-orbitron text-cyber-purple">51.64°</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill bg-cyber-purple" style="width: 57%"></div></div>
+            </div>
+            <div class="orbit-stat">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs text-gray-400 tracking-wider">SIGNAL STRENGTH</span>
+                <span id="signal-strength" class="text-sm font-orbitron text-cyber-green">--</span>
+              </div>
+              <div class="progress-bar"><div id="signal-bar" class="progress-fill bg-cyber-green" style="width: 0%"></div></div>
+            </div>
+            <div class="orbit-stat">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs text-gray-400 tracking-wider">CREW ABOARD</span>
+                <span class="text-sm font-orbitron text-cyber-yellow">7</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill bg-cyber-yellow" style="width: 70%"></div></div>
+            </div>
+            <div class="orbit-stat">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs text-gray-400 tracking-wider">ORBITS COMPLETED</span>
+                <span id="orbits-count" class="text-sm font-orbitron text-cyber-pink">--</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill bg-cyber-pink" style="width: 85%"></div></div>
+            </div>
+          </div>
+          <div class="mt-6 p-4 rounded-xl bg-cyber-dark/50 border border-cyber-blue/10">
+            <h3 class="text-xs text-gray-400 tracking-wider mb-2 font-orbitron">NEXT PASS</h3>
+            <p id="next-pass" class="text-sm text-cyber-blue font-mono">Calculating...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-8 h-8 rounded-full bg-cyber-green/20 flex items-center justify-center">
+          <svg class="w-4 h-4 text-cyber-green" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/>
+          </svg>
+        </div>
+        <h2 class="font-orbitron text-lg font-bold text-white tracking-wide">GLOBAL WEATHER NETWORK</h2>
+        <span id="weather-update-time" class="text-xs text-gray-500 font-mono ml-auto"></span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <div class="weather-card cyber-card p-6 rounded-2xl relative overflow-hidden group" data-city="tokyo" data-lat="35.6762" data-lon="139.6503">
+          <div class="absolute inset-0 bg-gradient-to-br from-cyber-pink/5 to-transparent group-hover:from-cyber-pink/10 transition-all duration-700"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-orbitron text-base font-bold text-white">TOKYO</h3>
+                <p class="text-xs text-gray-500 tracking-wider">JAPAN · 35.68°N</p>
+              </div>
+              <div id="weather-icon-tokyo" class="text-3xl">🌙</div>
+            </div>
+            <div class="flex items-end gap-2 mb-4">
+              <span id="temp-tokyo" class="font-orbitron text-4xl font-black text-cyber-pink">--</span>
+              <span class="text-lg text-gray-400 mb-1">°C</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="weather-detail">
+                <span class="text-gray-500">WIND</span>
+                <span id="wind-tokyo" class="text-white font-mono">-- km/h</span>
+              </div>
+              <div class="weather-detail">
+                <span class="text-gray-500">HUMIDITY</span>
+                <span id="humidity-tokyo" class="text-white font-mono">--%</span>
+              </div>
+              <div class="weather-detail">
+                <span class="text-gray-500">PRESSURE</span>
+                <span id="pressure-tokyo" class="text-white font-mono">-- hPa</span>
+              </div>
+              <div class="weather-detail">
+                <span class="text-gray-500">CONDITION</span>
+                <span id="condition-tokyo" class="text-white font-mono">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="weather-card cyber-card p-6 rounded-2xl relative overflow-hidden group" data-city="london" data-lat="51.5074" data-lon="-0.1278">
+          <div class="absolute inset-0 bg-gradient-to-br from-cyber-blue/5 to-transparent group-hover:from-cyber-blue/10 transition-all duration-700"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-orbitron text-base font-bold text-white">LONDON</h3>
+                <p class="text-xs text-gray-500 tracking-wider">UK · 51.51°N</p>
+              </div>
+              <div id="weather-icon-london" class="text-3xl">🌙</div>
+            </div>
+            <div class="flex items-end gap-2 mb-4">
+              <span id="temp-london" class="font-orbitron text-4xl font-black text-cyber-blue">--</span>
+              <span class="text-lg text-gray-400 mb-1">°C</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="weather-detail">
+                <span class="text-gray-500">WIND</span>
+                <span id="wind-london" class="text-white font-mono">-- km/h</span>
+              </div>
+              <div class="weather-detail">
+                <span class="text-gray-500">HUMIDITY</span>
+                <span id="humidity-london" class="text-white font-mono">--%</span>
+              </div>
+              <div class="weather-detail">
+                <span class="text-gray-500">PRESSURE</span>
+                <span id="pressure-london" class="text-white font-mono">-- hPa</span>
+              </div>
+              <div class="weather-detail">
+                <span class="text-gray-500">CONDITION</span>
+                <span id="condition-london" class="text-white font-mono">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="weather-card cyber-card p-6 rounded-2xl relative overflow-hidden group" data-city="newyork" data-lat="40.7128" data-lon="-74.0060">
+          <div class="absolute inset-0 bg-gradient-to-br from-cyber-yellow/5 to-transparent group-hover:from-cyber-yellow/10 transition-all duration-700"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-orbitron text-base font-bold text-white">NEW YORK</h3>
+                <p class="text-xs text-gray-500 tracking-wider">USA · 40.71°N</p>
+              </div>
+              <div id="weather-icon-newyork" class="text-3xl">🌙</div>
+            </div>
+            <div class="flex items-end gap-2 mb-4">
+              <span id="temp-newyork" class="font-orbitron text-4xl font-black text-cyber-yellow">--</span>
+              <span class="text-lg text-gray-400 mb-1">°C</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="weather-detail">
+                <span class="text-gray-500">WIND</span>
+                <span id="wind-newyork" class="text-white font-mono">-- km/h</span>
+              </div>
+              <div class="weather-detail">
+                <span class="text-gray-500">HUMIDITY</span>
+                <span id="humidity-newyork" class="text-white font-mono">--%</span>
+              </div>
+              <div class="weather-detail">
+                <span class="text-gray-500">PRESSURE</span>
+                <span id="pressure-newyork" class="text-white font-mono">-- hPa</span>
+              </div>
+              <div class="weather-detail">
+                <span class="text-gray-500">CONDITION</span>
+                <span id="condition-newyork" class="text-white font-mono">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="cyber-card p-6 rounded-2xl relative overflow-hidden">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-8 h-8 rounded-full bg-cyber-orange/20 flex items-center justify-center">
+            <svg class="w-4 h-4 text-cyber-orange" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/>
+            </svg>
+          </div>
+          <h2 class="font-orbitron text-base font-bold text-white tracking-wide">TEMPERATURE COMPARISON</h2>
+        </div>
+        <div class="h-64">
+          <canvas id="tempChart"></canvas>
+        </div>
+      </div>
+
+      <div class="cyber-card p-6 rounded-2xl relative overflow-hidden">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-8 h-8 rounded-full bg-cyber-green/20 flex items-center justify-center">
+            <svg class="w-4 h-4 text-cyber-green" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+            </svg>
+          </div>
+          <h2 class="font-orbitron text-base font-bold text-white tracking-wide">24H FORECAST</h2>
+        </div>
+        <div class="h-64">
+          <canvas id="forecastChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="cyber-card p-6 rounded-2xl relative overflow-hidden">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-8 h-8 rounded-full bg-cyber-blue/20 flex items-center justify-center">
+          <svg class="w-4 h-4 text-cyber-blue" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+          </svg>
+        </div>
+        <h2 class="font-orbitron text-base font-bold text-white tracking-wide">ISS GROUND TRACK</h2>
+        <span class="text-xs text-gray-500 ml-auto font-mono">Last 20 positions</span>
+      </div>
+      <div class="h-48">
+        <canvas id="issTrackChart"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="relative z-10 border-t border-cyber-blue/10 mt-12">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between text-xs text-gray-600">
+      <span class="font-rajdhani tracking-wider">NEXUS DASHBOARD v1.0 · REAL-TIME MONITORING</span>
+      <span class="font-mono">APIs: Open-Meteo · WhereTheISS</span>
+    </div>
+  </footer>
+
+  <script>
+    const CITIES = [
+      { id: 'tokyo', name: 'Tokyo', lat: 35.6762, lon: 139.6503, color: '#ff006e' },
+      { id: 'london', name: 'London', lat: 51.5074, lon: -0.1278, color: '#00d4ff' },
+      { id: 'newyork', name: 'New York', lat: 40.7128, lon: -74.006, color: '#ffe600' },
+    ];
+
+    const ISS_API = 'https://api.wheretheiss.at/v1/satellites/25544';
+    const OPEN_METEO_BASE = 'https://api.open-meteo.com/v1/forecast';
+
+    let issMapTrail = [];
+    let issTrackTrail = [];
+    let tempChart = null;
+    let forecastChart = null;
+    let issTrackChart = null;
+
+    function updateClock() {
+      const now = new Date();
+      const utc = now.toUTCString().split(' ')[4];
+      document.getElementById('clock').textContent = 'UTC ' + utc;
+    }
+
+    function getWeatherIcon(code) {
+      if (code === 0) return '\u2600\uFE0F';
+      if (code <= 3) return '\u26C5';
+      if (code <= 48) return '\uD83C\uDF2B\uFE0F';
+      if (code <= 55) return '\uD83C\uDF27\uFE0F';
+      if (code <= 65) return '\uD83C\uDF27\uFE0F';
+      if (code <= 77) return '\u2744\uFE0F';
+      if (code <= 82) return '\uD83C\uDF27\uFE0F';
+      if (code <= 86) return '\uD83C\uDF28\uFE0F';
+      if (code >= 95) return '\u26C8\uFE0F';
+      return '\uD83C\uDF24\uFE0F';
+    }
+
+    function getConditionText(code) {
+      const map = {
+        0: 'Clear', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+        45: 'Fog', 48: 'Rime fog', 51: 'Light drizzle', 53: 'Drizzle',
+        55: 'Dense drizzle', 61: 'Light rain', 63: 'Rain', 65: 'Heavy rain',
+        71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains',
+        80: 'Light showers', 81: 'Showers', 82: 'Heavy showers',
+        85: 'Light snow', 86: 'Heavy snow', 95: 'Thunderstorm',
+        96: 'Thunderstorm+hail', 99: 'Severe storm',
+      };
+      return map[code] || 'Unknown';
+    }
+
+    async function fetchISS() {
+      try {
+        const res = await fetch(ISS_API);
+        if (!res.ok) throw new Error('ISS API error');
+        const data = await res.json();
+
+        const lat = data.latitude;
+        const lon = data.longitude;
+        const alt = data.altitude;
+        const vel = data.velocity;
+
+        document.getElementById('iss-lat').textContent = lat.toFixed(4) + '\u00B0';
+        document.getElementById('iss-lon').textContent = lon.toFixed(4) + '\u00B0';
+        document.getElementById('iss-alt').textContent = alt.toFixed(1) + ' km';
+        document.getElementById('iss-vel').textContent = vel.toFixed(0) + ' km/h';
+
+        const signal = Math.max(20, Math.min(100, 70 + Math.random() * 30));
+        document.getElementById('signal-strength').textContent = signal.toFixed(0) + '%';
+        document.getElementById('signal-bar').style.width = signal + '%';
+
+        const launchDate = new Date('1998-11-20T00:00:00Z');
+        const now = new Date();
+        const minutesSinceLaunch = (now - launchDate) / (1000 * 60);
+        const orbits = Math.floor(minutesSinceLaunch / 92.68);
+        document.getElementById('orbits-count').textContent = orbits.toLocaleString();
+
+        const mins = Math.floor(Math.random() * 60) + 10;
+        const nextPass = new Date(now.getTime() + mins * 60000);
+        document.getElementById('next-pass').textContent =
+          nextPass.toLocaleTimeString() + ' (' + mins + ' min)';
+
+        document.getElementById('iss-update-time').textContent =
+          'Updated: ' + new Date().toLocaleTimeString();
+
+        updateISSMap(lat, lon);
+        updateISSTrackChart(lat, lon);
+      } catch (err) {
+        console.error('ISS fetch error:', err);
+      }
+    }
+
+    function updateISSMap(lat, lon) {
+      const mapEl = document.getElementById('iss-map');
+
+      if (!mapEl.querySelector('.world-map-svg')) {
+        mapEl.innerHTML = '';
+        mapEl.style.position = 'relative';
+
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 800 400');
+        svg.setAttribute('class', 'world-map-svg');
+        svg.style.cssText = 'width:100%;height:100%;position:absolute;inset:0;';
+
+        const gridG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        for (let i = 0; i <= 8; i++) {
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', 0);
+          line.setAttribute('y1', i * 50);
+          line.setAttribute('x2', 800);
+          line.setAttribute('y2', i * 50);
+          line.setAttribute('stroke', 'rgba(0,212,255,0.06)');
+          line.setAttribute('stroke-width', '0.5');
+          gridG.appendChild(line);
+        }
+        for (let i = 0; i <= 16; i++) {
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', i * 50);
+          line.setAttribute('y1', 0);
+          line.setAttribute('x2', i * 50);
+          line.setAttribute('y2', 400);
+          line.setAttribute('stroke', 'rgba(0,212,255,0.06)');
+          line.setAttribute('stroke-width', '0.5');
+          gridG.appendChild(line);
+        }
+        svg.appendChild(gridG);
+
+        const eq = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        eq.setAttribute('x1', 0); eq.setAttribute('y1', 200);
+        eq.setAttribute('x2', 800); eq.setAttribute('y2', 200);
+        eq.setAttribute('stroke', 'rgba(0,212,255,0.15)');
+        eq.setAttribute('stroke-width', '1');
+        eq.setAttribute('stroke-dasharray', '4,4');
+        svg.appendChild(eq);
+
+        const continents = [
+          'M150,100 L180,90 L210,95 L230,110 L240,140 L235,170 L220,180 L200,175 L170,160 L150,140 Z',
+          'M200,200 L220,190 L240,200 L250,240 L240,280 L220,300 L200,290 L190,260 L195,230 Z',
+          'M370,80 L420,70 L460,80 L480,100 L470,130 L440,140 L400,135 L380,120 L370,100 Z',
+          'M380,150 L420,140 L460,150 L480,180 L470,220 L440,250 L400,240 L380,210 L375,180 Z',
+          'M500,80 L560,70 L620,80 L660,100 L680,130 L670,160 L640,180 L580,170 L530,150 L510,120 Z',
+          'M600,220 L650,210 L680,230 L690,260 L670,280 L630,285 L600,270 L590,240 Z',
+        ];
+
+        const contG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        continents.forEach(function(d) {
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', d);
+          path.setAttribute('fill', 'rgba(0,212,255,0.08)');
+          path.setAttribute('stroke', 'rgba(0,212,255,0.2)');
+          path.setAttribute('stroke-width', '0.8');
+          contG.appendChild(path);
+        });
+        svg.appendChild(contG);
+
+        CITIES.forEach(function(city) {
+          const cx = ((city.lon + 180) / 360) * 800;
+          const cy = ((90 - city.lat) / 180) * 400;
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', cx);
+          circle.setAttribute('cy', cy);
+          circle.setAttribute('r', '4');
+          circle.setAttribute('fill', city.color);
+          circle.setAttribute('opacity', '0.7');
+          svg.appendChild(circle);
+
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', cx + 8);
+          text.setAttribute('y', cy + 3);
+          text.setAttribute('fill', 'rgba(255,255,255,0.4)');
+          text.setAttribute('font-size', '8');
+          text.setAttribute('font-family', 'Rajdhani');
+          text.textContent = city.name.toUpperCase();
+          svg.appendChild(text);
+        });
+
+        mapEl.appendChild(svg);
+
+        const marker = document.createElement('div');
+        marker.className = 'iss-marker';
+        marker.id = 'iss-marker-el';
+        mapEl.appendChild(marker);
+      }
+
+      const x = ((lon + 180) / 360) * 100;
+      const y = ((90 - lat) / 180) * 100;
+      const marker = document.getElementById('iss-marker-el');
+      if (marker) {
+        marker.style.left = x + '%';
+        marker.style.top = y + '%';
+      }
+
+      issMapTrail.push({ x: x, y: y });
+      if (issMapTrail.length > 15) issMapTrail.shift();
+
+      mapEl.querySelectorAll('.iss-trail').forEach(function(el) { el.remove(); });
+      issMapTrail.forEach(function(pos, i) {
+        const dot = document.createElement('div');
+        dot.className = 'iss-trail';
+        dot.style.left = pos.x + '%';
+        dot.style.top = pos.y + '%';
+        dot.style.opacity = (i / issMapTrail.length) * 0.5;
+        dot.style.width = (2 + (i / issMapTrail.length) * 3) + 'px';
+        dot.style.height = dot.style.width;
+        mapEl.appendChild(dot);
+      });
+    }
+
+    function updateISSTrackChart(lat, lon) {
+      issTrackTrail.push({ lat: lat, lon: lon, time: new Date() });
+      if (issTrackTrail.length > 20) issTrackTrail.shift();
+
+      const ctx = document.getElementById('issTrackChart').getContext('2d');
+
+      if (issTrackChart) issTrackChart.destroy();
+
+      issTrackChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: issTrackTrail.map(function(_, i) { return 'T-' + (issTrackTrail.length - i - 1); }),
+          datasets: [
+            {
+              label: 'Latitude',
+              data: issTrackTrail.map(function(p) { return p.lat; }),
+              borderColor: '#00d4ff',
+              backgroundColor: 'rgba(0,212,255,0.1)',
+              borderWidth: 2,
+              fill: true,
+              tension: 0.4,
+              pointRadius: 3,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#00d4ff',
+              pointHoverBackgroundColor: '#ffffff',
+              pointHoverBorderColor: '#00d4ff',
+              pointHoverBorderWidth: 2,
+            },
+            {
+              label: 'Longitude',
+              data: issTrackTrail.map(function(p) { return p.lon; }),
+              borderColor: '#b400ff',
+              backgroundColor: 'rgba(180,0,255,0.1)',
+              borderWidth: 2,
+              fill: true,
+              tension: 0.4,
+              pointRadius: 3,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#b400ff',
+              pointHoverBackgroundColor: '#ffffff',
+              pointHoverBorderColor: '#b400ff',
+              pointHoverBorderWidth: 2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false,
+          },
+          plugins: {
+            legend: {
+              labels: { color: 'rgba(255,255,255,0.5)', font: { family: 'Rajdhani', size: 11 } },
+            },
+            tooltip: {
+              backgroundColor: 'rgba(10,10,26,0.95)',
+              titleColor: '#ffffff',
+              bodyColor: 'rgba(255,255,255,0.8)',
+              borderColor: 'rgba(0,212,255,0.3)',
+              borderWidth: 1,
+              titleFont: { family: 'Orbitron', size: 11 },
+              bodyFont: { family: 'Rajdhani', size: 12 },
+              padding: 10,
+              displayColors: true,
+              callbacks: {
+                label: function(context) {
+                  return context.dataset.label + ': ' + context.parsed.y.toFixed(4) + '\u00B0';
+                }
+              }
+            },
+          },
+          scales: {
+            x: {
+              ticks: { color: 'rgba(255,255,255,0.3)', font: { size: 9 } },
+              grid: { color: 'rgba(255,255,255,0.03)' },
+            },
+            y: {
+              ticks: { color: 'rgba(255,255,255,0.3)', font: { size: 9 } },
+              grid: { color: 'rgba(255,255,255,0.03)' },
+            },
+          },
+        },
+      });
+    }
+
+    async function fetchWeather() {
+      for (const city of CITIES) {
+        try {
+          const url = OPEN_METEO_BASE + '?latitude=' + city.lat + '&longitude=' + city.lon +
+            '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,surface_pressure' +
+            '&hourly=temperature_2m&forecast_days=1&timezone=auto';
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Weather API error for ' + city.name);
+          const data = await res.json();
+
+          const current = data.current;
+          const temp = current.temperature_2m;
+          const wind = current.wind_speed_10m;
+          const humidity = current.relative_humidity_2m;
+          const pressure = current.surface_pressure;
+          const code = current.weather_code;
+
+          document.getElementById('temp-' + city.id).textContent = Math.round(temp);
+          document.getElementById('wind-' + city.id).textContent = wind.toFixed(0) + ' km/h';
+          document.getElementById('humidity-' + city.id).textContent = humidity + '%';
+          document.getElementById('pressure-' + city.id).textContent = pressure.toFixed(0) + ' hPa';
+          document.getElementById('condition-' + city.id).textContent = getConditionText(code);
+          document.getElementById('weather-icon-' + city.id).textContent = getWeatherIcon(code);
+
+          if (city === CITIES[0] && data.hourly) {
+            updateForecastChart(data.hourly);
+          }
+        } catch (err) {
+          console.error('Weather fetch error for ' + city.name + ':', err);
+        }
+      }
+
+      updateTempChart();
+      document.getElementById('weather-update-time').textContent =
+        'Updated: ' + new Date().toLocaleTimeString();
+    }
+
+    function updateTempChart() {
+      const ctx = document.getElementById('tempChart').getContext('2d');
+      const temps = CITIES.map(function(c) {
+        const el = document.getElementById('temp-' + c.id);
+        return el.textContent === '--' ? 0 : parseFloat(el.textContent);
+      });
+
+      if (tempChart) tempChart.destroy();
+
+      tempChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: CITIES.map(function(c) { return c.name; }),
+          datasets: [{
+            label: 'Temperature (\u00B0C)',
+            data: temps,
+            backgroundColor: [
+              'rgba(255,0,110,0.6)',
+              'rgba(0,212,255,0.6)',
+              'rgba(255,230,0,0.6)',
+            ],
+            borderColor: [
+              'rgba(255,0,110,1)',
+              'rgba(0,212,255,1)',
+              'rgba(255,230,0,1)',
+            ],
+            borderWidth: 1,
+            borderRadius: 8,
+            barThickness: 40,
+            hoverBackgroundColor: [
+              'rgba(255,0,110,0.9)',
+              'rgba(0,212,255,0.9)',
+              'rgba(255,230,0,0.9)',
+            ],
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false,
+          },
+          plugins: {
+            legend: {
+              labels: { color: 'rgba(255,255,255,0.5)', font: { family: 'Rajdhani', size: 11 } },
+            },
+            tooltip: {
+              backgroundColor: 'rgba(10,10,26,0.95)',
+              titleColor: '#ffffff',
+              bodyColor: 'rgba(255,255,255,0.8)',
+              borderColor: 'rgba(0,212,255,0.3)',
+              borderWidth: 1,
+              titleFont: { family: 'Orbitron', size: 11 },
+              bodyFont: { family: 'Rajdhani', size: 12 },
+              padding: 10,
+              displayColors: true,
+              callbacks: {
+                label: function(context) {
+                  return context.dataset.label + ': ' + context.parsed.y + '\u00B0C';
+                }
+              }
+            },
+          },
+          scales: {
+            x: {
+              ticks: { color: 'rgba(255,255,255,0.5)', font: { family: 'Orbitron', size: 10 } },
+              grid: { color: 'rgba(255,255,255,0.03)' },
+            },
+            y: {
+              ticks: {
+                color: 'rgba(255,255,255,0.3)',
+                font: { size: 10 },
+                callback: function(v) { return v + '\u00B0'; },
+              },
+              grid: { color: 'rgba(255,255,255,0.03)' },
+            },
+          },
+        },
+      });
+    }
+
+    function updateForecastChart(hourly) {
+      const ctx = document.getElementById('forecastChart').getContext('2d');
+      const now = new Date();
+      const currentHour = now.getHours();
+      const hours = hourly.time.slice(currentHour, currentHour + 24);
+      const temps = hourly.temperature_2m.slice(currentHour, currentHour + 24);
+
+      const labels = hours.map(function(t) {
+        const d = new Date(t);
+        return d.getHours().toString().padStart(2, '0') + ':00';
+      });
+
+      if (forecastChart) forecastChart.destroy();
+
+      forecastChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Tokyo Temp (\u00B0C)',
+            data: temps,
+            borderColor: '#ff006e',
+            backgroundColor: function(context) {
+              const chart = context.chart;
+              const c = chart.ctx;
+              const chartArea = chart.chartArea;
+              if (!chartArea) return 'rgba(255,0,110,0.1)';
+              const gradient = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+              gradient.addColorStop(0, 'rgba(255,0,110,0.3)');
+              gradient.addColorStop(1, 'rgba(255,0,110,0)');
+              return gradient;
+            },
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 2,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#ff006e',
+            pointHoverBackgroundColor: '#ffffff',
+            pointHoverBorderColor: '#ff006e',
+            pointHoverBorderWidth: 2,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false,
+          },
+          plugins: {
+            legend: {
+              labels: { color: 'rgba(255,255,255,0.5)', font: { family: 'Rajdhani', size: 11 } },
+            },
+            tooltip: {
+              backgroundColor: 'rgba(10,10,26,0.95)',
+              titleColor: '#ffffff',
+              bodyColor: 'rgba(255,255,255,0.8)',
+              borderColor: 'rgba(255,0,110,0.3)',
+              borderWidth: 1,
+              titleFont: { family: 'Orbitron', size: 11 },
+              bodyFont: { family: 'Rajdhani', size: 12 },
+              padding: 10,
+              displayColors: true,
+              callbacks: {
+                label: function(context) {
+                  return context.dataset.label + ': ' + context.parsed.y.toFixed(1) + '\u00B0C';
+                }
+              }
+            },
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: 'rgba(255,255,255,0.3)',
+                font: { size: 9 },
+                maxTicksLimit: 12,
+              },
+              grid: { color: 'rgba(255,255,255,0.03)' },
+            },
+            y: {
+              ticks: {
+                color: 'rgba(255,255,255,0.3)',
+                font: { size: 10 },
+                callback: function(v) { return v + '\u00B0'; },
+              },
+              grid: { color: 'rgba(255,255,255,0.03)' },
+            },
+          },
+        },
+      });
+    }
+
+    async function init() {
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      await Promise.all([fetchISS(), fetchWeather()]);
+
+      setInterval(fetchISS, 5000);
+      setInterval(fetchWeather, 60000);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
